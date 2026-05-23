@@ -224,13 +224,16 @@ Deployment YAML 설정: livenessProbe와 readinessProbe 항목 추가.
 
 ❌ 발생한 문제
 
-Liveness probe 실패: initialDelaySeconds 설정이 너무 짧아, 애플리케이션이 준비되기 전 Probe가 실패하여 Error 상태로 진입하는 현상 발생.
+Liveness probe 실패: initialDelaySeconds 설정이 너무 짧아,
+애플리케이션이 준비되기 전 Probe가 실패하여 Error 상태로 진입하는 현상 발생.
 
-경로 오인: /healthz 경로를 명시적으로 호출했으나, 애플리케이션(이미지)이 해당 경로를 명확히 인지하지 못할 경우 404 에러로 인해 컨테이너가 무한 재시작되는 현상 확인.
+경로 오인: /healthz 경로를 명시적으로 호출했으나, 애플리케이션(이미지)이 해당 경로를 명확히 인지하지 못할 경우
+404 에러로 인해 컨테이너가 무한 재시작되는 현상 확인.
 
 🔍 원인 분석
 
-원인 1 — Probe 타임아웃: 컨테이너 시작 시 애플리케이션이 구동되는 속도보다 Probe 체크 주기가 빨라, '준비되지 않음'을 '장애'로 오판함.
+원인 1 — Probe 타임아웃: 컨테이너 시작 시 애플리케이션이 구동되는 속도보다 Probe 체크 주기가 빨라,
+'준비되지 않음'을 '장애'로 오판함.
 
 원인 2 — 경로 설정 중요성: livenessProbe는 애플리케이션의 프로세스 생존을 확인하는 관리용 엔드포인트여야 하는데,
         애플리케이션 응답이 없는 경로를 지정하면 쿠버네티스가 이를 시스템 장애로 간주하고 Restart 루프를 유발함.
@@ -251,9 +254,11 @@ livenessProbe: 시스템 생존 여부 확인용으로 /healthz 경로 활용.
 
 🚀 검증 결과
 
-자가 치유(Self-healing) 확인: 파드를 삭제했을 때, 쿠버네티스가 즉시 이를 감지하고 새로운 파드를 자동으로 생성하여 replicas: 2 상태를 유지하는 것을 확인.
+자가 치유(Self-healing) 확인: 파드를 삭제했을 때, 쿠버네티스가 즉시 이를 감지하고
+새로운 파드를 자동으로 생성하여 replicas: 2 상태를 유지하는 것을 확인.
 
-무중단 배포(Rolling Update) 확인: 새 설정을 적용할 때, Readiness Probe가 1/1로 통과하기 전까지는 트래픽이 유입되지 않음을 확인.
+무중단 배포(Rolling Update) 확인: 새 설정을 적용할 때,
+Readiness Probe가 1/1로 통과하기 전까지는 트래픽이 유입되지 않음을 확인.
 
 📘 학습한 내용
 
@@ -293,9 +298,11 @@ kubectl 명령어를 활용하여 클러스터 내 리소스 상태를 능동적
 
 🔍 원인 분석
 
-원인 1 — 이미지 참조 오류: kubectl describe를 통해 확인한 결과, 도커 레지스트리(Docker Hub)에 존재하지 않는 이미지 태그(nonexistent-tag)를 참조하고 있었음.
+원인 1 — 이미지 참조 오류: kubectl describe를 통해 확인한 결과,
+        도커 레지스트리(Docker Hub)에 존재하지 않는 이미지 태그(nonexistent-tag)를 참조하고 있었음.
 
-원인 2 — Back-off 메커니즘: 이미지 풀 실패가 반복되자 쿠버네티스가 리소스 낭비를 방지하기 위해 재시도 간격을 점진적으로 늘리는 'Back-off' 정책을 수행함.
+원인 2 — Back-off 메커니즘: 이미지 풀 실패가 반복되자 쿠버네티스가 리소스 낭비를 방지하기 위해
+        재시도 간격을 점진적으로 늘리는 'Back-off' 정책을 수행함.
 
 ✅ 해결 방법
 
@@ -359,9 +366,11 @@ Dry-run 검증: helm install --dry-run을 통해 배포 전 생성될 YAML 구�
 
 ✅ 해결 방법
 
-릴리스 기록 삭제: helm uninstall my-app 명령어를 통해 실패한 릴리스 기록을 강제 삭제하여 이름 선점 상태 해제.
+릴리스 기록 삭제: helm uninstall my-app 명령어를 통해
+                실패한 릴리스 기록을 강제 삭제하여 이름 선점 상태 해제.
 
-기존 리소스 정리: kubectl delete ingress hello-ingress를 통해 구형 수동 리소스를 제거하여 새로운 Helm Chart 배포를 위한 환경 확보.
+기존 리소스 정리: kubectl delete ingress hello-ingress를 통해
+                구형 수동 리소스를 제거하여 새로운 Helm Chart 배포를 위한 환경 확보.
 
 표준 배포: helm install my-app ./hello-lab 실행으로 클러스터 정상 배포 완료.
 
@@ -449,7 +458,8 @@ Helm 템플릿 트러블슈팅: helm template을 활용한 배포 전 YAML 검�
 ⚙️ 수행 작업
 환경별 설정 파일 생성: 리소스 용량과 Replica 수 등을 다르게 정의한 values-dev.yaml 작성.
 
-Helm 오버라이드 실습: helm upgrade 명령 시 -f 옵션을 다중으로 사용하여 기본값(values.yaml)과 환경값(values-dev.yaml)을 병합(Merge) 배포.
+Helm 오버라이드 실습: helm upgrade 명령 시 -f 옵션을 다중으로 사용하여
+                    기본값(values.yaml)과 환경값(values-dev.yaml)을 병합(Merge) 배포.
 
 ❌ 발생한 문제
 파일 경로 참조 오류: 현재 터미널 경로와 설정 파일 위치의 불일치로 인한 file not found 발생.
@@ -457,7 +467,8 @@ Helm 오버라이드 실습: helm upgrade 명령 시 -f 옵션을 다중으로 �
 Ingress 리소스 충돌: 동일한 Host(hello.local)와 Path(/)를 사용하는 리소스가 클러스터 내에 중복 배포되어 403/Forbidden 에러 발생.
 
 🔍 원인 분석
-Helm의 병합 전략: Helm은 -f 인자를 순차적으로 읽으며 뒤에 오는 파일이 앞의 설정을 덮어쓰는(Override) 방식으로 동작함을 이해.
+Helm의 병합 전략: Helm은 -f 인자를 순차적으로 읽으며
+                뒤에 오는 파일이 앞의 설정을 덮어쓰는(Override) 방식으로 동작함을 이해.
 쿠버네티스 리소스 유일성: 동일한 Ingress 규칙(Host+Path)은 클러스터 내에서 중복 배포될 수 없음.
 
 ✅ 해결 방법
@@ -512,7 +523,8 @@ Helm의 생명주기 명령어(template, install, upgrade, rollback, history)를
 ✅ 해결 방법
 폴더 표준화: cd hello-lab을 통해 차트 디렉토리를 작업 기준으로 삼아 모든 명령어를 실행.
 
-롤백 프로세스 SOP: helm history를 주기적으로 확인하고, 배포 후 이상 징후 발생 시 rollback <릴리스명>  명령어를 즉시 수행하도록 대응 절차 수립.
+롤백 프로세스 SOP: helm history를 주기적으로 확인하고,
+                 배포 후 이상 징후 발생 시 rollback <릴리스명>  명령어를 즉시 수행하도록 대응 절차 수립.
 
 🚀 검증 결과
 helm history 명령어를 통해 배포 시점, 상태(superseded/deployed), 변경 내용을 완벽하게 추적 확인.
