@@ -232,7 +232,8 @@ Liveness probe 실패: initialDelaySeconds 설정이 너무 짧아, 애플리케
 
 원인 1 — Probe 타임아웃: 컨테이너 시작 시 애플리케이션이 구동되는 속도보다 Probe 체크 주기가 빨라, '준비되지 않음'을 '장애'로 오판함.
 
-원인 2 — 경로 설정 중요성: livenessProbe는 애플리케이션의 프로세스 생존을 확인하는 관리용 엔드포인트여야 하는데, 애플리케이션 응답이 없는 경로를 지정하면 쿠버네티스가 이를 시스템 장애로 간주하고 Restart 루프를 유발함.
+원인 2 — 경로 설정 중요성: livenessProbe는 애플리케이션의 프로세스 생존을 확인하는 관리용 엔드포인트여야 하는데,
+        애플리케이션 응답이 없는 경로를 지정하면 쿠버네티스가 이를 시스템 장애로 간주하고 Restart 루프를 유발함.
 
 ✅ 해결 방법
 
@@ -258,7 +259,8 @@ livenessProbe: 시스템 생존 여부 확인용으로 /healthz 경로 활용.
 
 애플리케이션 가용성 제어: 파드가 정상적으로 구동 중인지, 서비스 가능한 상태인지를 쿠버네티스에게 명확히 알려주는 것이 운영의 핵심임을 이해.
 
-선언적 상태 관리(Declarative Configuration): replicas: 2를 선언하면, 시스템 장애나 삭제 등의 변수가 발생해도 쿠버네티스가 지속적으로 '원하는 상태(Desired State)'를 복구한다는 점을 실습을 통해 체득.
+선언적 상태 관리(Declarative Configuration): replicas: 2를 선언하면, 시스템 장애나 삭제 등의 변수가 발생해도
+쿠버네티스가 지속적으로 '원하는 상태(Desired State)'를 복구한다는 점을 실습을 통해 체득.
 
 리소스 관리의 중요성: resources 제한을 통해 특정 파드가 자원을 독점하여 노드 전체를 마비시키는 상황을 예방할 수 있음을 확인.
 
@@ -352,7 +354,8 @@ Dry-run 검증: helm install --dry-run을 통해 배포 전 생성될 YAML 구�
 
 원인 1 (릴리스 중복): Helm은 실패한 릴리스라도 내부적으로 이름을 선점하여 기록(Release Name)을 남김.
 
-원인 2 (리소스 충돌): 쿠버네티스 Ingress Controller는 동일한 Host와 Path를 가진 리소스가 중복되는 것을 허용하지 않아 admission webhook을 통해 요청을 거부함.
+원인 2 (리소스 충돌): 쿠버네티스 Ingress Controller는 동일한 Host와 Path를 가진 리소스가
+                    중복되는 것을 허용하지 않아 admission webhook을 통해 요청을 거부함.
 
 ✅ 해결 방법
 
@@ -366,7 +369,8 @@ Dry-run 검증: helm install --dry-run을 통해 배포 전 생성될 YAML 구�
 
 kubectl get pods,svc,ingress를 통해 Helm이 관리하는 리소스들이 정상적으로 배포됨을 확인.
 
-[http://hello.local](http://hello.local) 접속 시 "Welcome to nginx!" 페이지 확인을 통해 Ingress 기반 라우팅이 Helm 패키징 환경에서도 동일하게 작동함 확인.
+[http://hello.local](http://hello.local) 접속 시 "Welcome to nginx!" 페이지 확인을 통해
+Ingress 기반 라우팅이 Helm 패키징 환경에서도 동일하게 작동함 확인.
 
 📘 학습한 내용
 
@@ -386,7 +390,8 @@ Kubernetes 환경에서의 자동화된 배포 프로세스 이해도 증대.
 
 📅 Day 05 — Helm 템플릿 고급 파라미터화 및 배포 제어
 🎯 목표
-하드코딩된 YAML 설정(리소스 제한, 환경 변수, 프로브 설정)을 Helm 차트의 values.yaml로 완전히 파라미터화하여, 설정 파일만으로 배포 환경을 제어할 수 있도록 표준화한다.
+하드코딩된 YAML 설정(리소스 제한, 환경 변수, 프로브 설정)을 Helm 차트의 values.yaml로 완전히 파라미터화하여,
+설정 파일만으로 배포 환경을 제어할 수 있도록 표준화한다.
 
 ⚙️ 수행 작업
 values.yaml 구조 재설계: env, resources, livenessProbe, readinessProbe 블록 정의.
@@ -398,9 +403,11 @@ values.yaml 구조 재설계: env, resources, livenessProbe, readinessProbe 블�
 ❌ 발생한 문제
 Map keys must be unique 에러: values.yaml 내 주석 처리된 기존 resources 항목과 새로 추가한 설정이 충돌하여 발생.
 
-parse error (unexpected {{- end }}): deployment.yaml 내 루프문(range) 종료와 리소스 블록 중복 선언으로 인해 문법 오류 발생.
+parse error (unexpected {{- end }}): deployment.yaml
+내 루프문(range) 종료와 리소스 블록 중복 선언으로 인해 문법 오류 발생.
 
-field not declared in schema (스키마 오류): values.yaml의 Probe 구조와 쿠버네티스 표준 스키마 불일치. httpGet 안에 initialDelaySeconds를 포함시켜 발생한 구조적 문제.
+field not declared in schema (스키마 오류): values.yaml의 Probe 구조와 쿠버네티스 표준 스키마 불일치.
+httpGet 안에 initialDelaySeconds를 포함시켜 발생한 구조적 문제.
 
 🔍 원인 분석
 중복 선언: YAML은 같은 레벨의 키를 중복 허용하지 않음.
@@ -435,8 +442,6 @@ Helm 템플릿 트러블슈팅: helm template을 활용한 배포 전 YAML 검�
 
 무중단 배포(helm upgrade) 및 설정 업데이트 자동화 환경 구축 완료.
 
-이제 마지막 Day 06 — 환경별 설정 오버라이드(Environment Override) 섹션만 추가하면, 하은 님의 포트폴리오는 완벽해집니다. 아래 내용을 그대로 복사해서 추가하세요!
-
 📅 Day 06 — 환경별 설정 오버라이드 (values.yaml 표준화)
 🎯 목표
 하나의 Helm 차트를 사용하여 values-dev.yaml과 values-prod.yaml 등 환경별 특성에 맞는 설정을 동적으로 주입하고 관리한다.
@@ -453,11 +458,11 @@ Ingress 리소스 충돌: 동일한 Host(hello.local)와 Path(/)를 사용하는
 
 🔍 원인 분석
 Helm의 병합 전략: Helm은 -f 인자를 순차적으로 읽으며 뒤에 오는 파일이 앞의 설정을 덮어쓰는(Override) 방식으로 동작함을 이해.
-
 쿠버네티스 리소스 유일성: 동일한 Ingress 규칙(Host+Path)은 클러스터 내에서 중복 배포될 수 없음.
 
 ✅ 해결 방법
-경로 지정 최적화: 터미널을 차트 루트 디렉토리(hello-lab)로 이동하거나, 명확한 상대 경로(./hello-lab/values-dev.yaml)를 사용하여 Helm이 파일을 정확히 인식하도록 함.
+경로 지정 최적화: 터미널을 차트 루트 디렉토리(hello-lab)로 이동하거나,
+명확한 상대 경로(./hello-lab/values-dev.yaml)를 사용하여 Helm이 파일을 정확히 인식하도록 함.
 
 리소스 정리: helm uninstall 명령을 통해 이전 릴리스를 완전히 제거하여 Ingress 리소스 선점 문제를 해결함.
 
@@ -482,7 +487,8 @@ IaC 환경 관리: 동일 애플리케이션의 개발/운영 환경 분리 표�
 
 📅 Day 07 — Helm 생명주기 관리 및 배포 자동화
 🎯 목표
-Helm의 생명주기 명령어(template, install, upgrade, rollback, history)를 활용하여 배포 프로세스를 표준화하고, 장애 발생 시 즉각적으로 시스템을 이전 상태로 복구하는 대응 체계를 확립한다.
+Helm의 생명주기 명령어(template, install, upgrade, rollback, history)를 활용하여 배포 프로세스를 표준화하고
+장애 발생 시 즉각적으로 시스템을 이전 상태로 복구하는 대응 체계를 확립한다.
 
 ⚙️ 수행 작업
 템플릿 검증: helm template을 사용하여 실제 배포 전 YAML 구조를 정밀하게 검토.
