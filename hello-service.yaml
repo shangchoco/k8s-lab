@@ -1,0 +1,12 @@
+apiVersion: v1               # 이 설정의 버전
+kind: Service                # "안내 데스크(Service)를 만들어줘!"라는 뜻
+metadata:                    # 안내 데스크의 이름
+  name: hello-service        # 이름은 'hello-service'야
+spec:
+  selector:                  # [핵심!] "어떤 직원들을 담당할까?"
+    app: hello-world         # "이름표(label)에 'app: hello-world'라고 적힌 직원들만 모아줘!"
+  ports:
+    - protocol: TCP          # 통신 방식은 TCP야
+      port: 80               # [데스크 창구 번호] 손님이 이 안내 데스크에 80번으로 물어보면
+      targetPort: 80         # [직원 연결 번호] 실제 직원(파드)의 80번 포트로 연결해줘!
+  type: ClusterIP            # [데스크의 위치] 우리 건물(클러스터) 내부에서만 이용 가능한 데스크야

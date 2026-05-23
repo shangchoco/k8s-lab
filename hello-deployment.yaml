@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hello-world
+  template:
+    metadata:
+      labels:
+        app: hello-world
+    spec:
+      containers:
+      - name: hello-pod
+        image: hashicorp/http-echo
+        # 실무 꿀팁: http-echo는 기본 포트가 5678입니다. 80번으로 바꾸려면 아래 인자가 필요해요!
+        args: ["-text", "Healthy!", "-listen=:80"] 
+        ports:
+        - containerPort: 80
+
+        livenessProbe:
+          httpGet:
+            path: /healthz    
+            port: 80   
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+
+        readinessProbe:
+          httpGet:
+            path: /    
+            port: 80  
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3
+
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
